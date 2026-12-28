@@ -1,6 +1,6 @@
-/* Re:Core 서비스 워커: 앱 설치, 화면 빠른 열기, 오프라인 시 마지막 화면 보여 주기.
+/* 통통 서비스 워커: 앱 설치, 화면 빠른 열기, 오프라인 시 마지막 화면 보여 주기.
    Supabase 같은 다른 주소로 가는 요청은 건드리지 않습니다. */
-const CACHE = 'recore-v2';
+const CACHE = 'recore-v3';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
@@ -19,10 +19,11 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  if (url.pathname.endsWith('/version.json') || url.pathname.endsWith('/sw.js')) return; // 버전 확인은 항상 서버로
   if (req.mode === 'navigate') {
     // 화면은 항상 새 판을 먼저 받고, 인터넷이 끊겼을 때만 저장해 둔 판을 씁니다.
     e.respondWith(
-      fetch(req).then((res) => { const copy = res.clone(); caches.open(CACHE).then((c) => c.put('./index.html', copy)); return res; })
+      fetch(req, { cache: 'no-cache' }).then((res) => { const copy = res.clone(); caches.open(CACHE).then((c) => c.put('./index.html', copy)); return res; })
         .catch(() => caches.match('./index.html')),
     );
     return;
@@ -38,7 +39,7 @@ self.addEventListener('fetch', (e) => {
 
 // 9단계(복습 알림)에서 서버가 보내는 푸시를 받아 표시합니다.
 self.addEventListener('push', (e) => {
-  let d = { title: 'Re:Core — 오늘의 개념 복습', body: '오늘 복습할 통합사회와 통합과학 개념이 준비되어 있습니다.' };
+  let d = { title: '통통 — 오늘의 개념 복습', body: '오늘 복습할 통합사회와 통합과학 개념이 준비되어 있습니다.' };
   try { d = { ...d, ...e.data.json() }; } catch { /* 기본 문구 사용 */ }
   e.waitUntil(self.registration.showNotification(d.title, { body: d.body, icon: 'icon-192.png', badge: 'icon-192.png', data: { url: './#review' } }));
 });
