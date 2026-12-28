@@ -1,6 +1,6 @@
 /* Re:Core 서비스 워커: 앱 설치, 화면 빠른 열기, 오프라인 시 마지막 화면 보여 주기.
    Supabase 같은 다른 주소로 가는 요청은 건드리지 않습니다. */
-const CACHE = 'recore-v1';
+const CACHE = 'recore-v2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
